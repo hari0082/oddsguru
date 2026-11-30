@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b4632">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Spilleseddel">
+<title>Spilleseddel</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230b4632'/%3E%3Ctext x='32' y='44' font-family='Arial' font-weight='700' font-size='34' fill='white' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+
+  :root { --g: #0b4632; --g2: #13704f; --g3: #4f9c7d; --g4: #9cc9b4; --tint: #eef6f1; --w: #ffffff;
+          --cap: 13px; --body: 15px; --head: 18px; --title: 26px; --pad: 20px; }
+  * { box-sizing: border-box; border: 0; border-radius: 0; box-shadow: none; margin: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { background: var(--w); color: var(--g); font-family: 'Inter', -apple-system, system-ui, sans-serif; font-size: var(--body); line-height: 1.45; }
+  button { font: inherit; cursor: pointer; }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--g2); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 0 16px 120px; display: grid; gap: 28px; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* Navnevalg */
+  .pick { position: fixed; inset: 0; z-index: 20; background: var(--g); color: var(--w); display: grid; place-items: center; padding: 24px; }
+  .pick-box { width: min(420px, 100%); display: grid; gap: 14px; }
+  .pick-eyebrow { font-size: var(--cap); font-weight: 600; letter-spacing: .1em; text-transform: uppercase; opacity: .75; }
+  .pick h1 { font-size: 34px; font-weight: 700; letter-spacing: -.02em; line-height: 1.1; margin-bottom: 10px; }
+  .pick button { padding: 20px; background: var(--w); color: var(--g); font-size: 20px; font-weight: 700; text-align: left; display: flex; justify-content: space-between; align-items: center; }
+  .pick button span { font-size: var(--cap); font-weight: 500; color: var(--g3); }
+
+  /* Topbar og menu */
+  .top { position: sticky; top: 0; z-index: 10; background: var(--g); color: var(--w); padding: 10px 16px; padding-top: max(10px, env(safe-area-inset-top)); display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 0 -16px -28px; }
+  .brand { font-weight: 600; letter-spacing: .04em; }
+  .top-btn { font-size: var(--cap); font-weight: 600; padding: 9px 14px; background: var(--w); color: var(--g); }
+  .top-btn[aria-expanded="true"] { background: var(--g2); color: var(--w); }
+  .panel { position: absolute; top: 100%; right: 0; width: min(320px, 100vw); background: var(--g); color: var(--w); padding: 12px 16px 18px; display: grid; gap: 14px; max-height: calc(100dvh - 60px); overflow: auto; overscroll-behavior: contain; }
+  .group { display: grid; gap: 4px; }
+  .label { font-size: var(--cap); text-transform: uppercase; letter-spacing: .08em; opacity: .7; }
+  .act { text-align: left; padding: 10px 12px; background: var(--g2); color: var(--w); text-decoration: none; display: block; }
+  .act:hover, .act[aria-pressed="true"] { background: var(--w); color: var(--g); }
+  .seg { display: flex; gap: 4px; flex-wrap: wrap; }
+  .seg button { font-size: var(--cap); font-weight: 600; padding: 9px 12px; background: var(--g2); color: var(--w); }
+  .seg button[aria-pressed="true"] { background: var(--w); color: var(--g); }
+
+  /* Hero */
+  .hero { background: var(--g); color: var(--w); padding: 28px var(--pad); display: grid; gap: 14px; margin: 0 -16px; }
+  .eyebrow { justify-self: start; font-size: var(--cap); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; background: var(--w); color: var(--g); padding: 4px 10px; }
+  .hello { font-size: clamp(32px, 7vw, 46px); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+  .hello span { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
+  .lede { max-width: 54ch; opacity: .92; }
+  .lede b { font-weight: 600; }
+  .hero-mode button { font-size: var(--body); padding: 12px 16px; flex: 1 1 auto; }
+  .mode-info { justify-self: stretch; background: var(--g2); padding: 8px 12px; font-size: var(--cap); font-weight: 500; max-width: 54ch; }
+  .mode-info b { font-weight: 700; text-transform: uppercase; letter-spacing: .06em; margin-right: 6px; }
+
+  .box { background: var(--tint); padding: 16px var(--pad); display: grid; gap: 6px; }
+  .box h3 { font-size: var(--body); font-weight: 600; }
+  .box ul { padding-left: 18px; display: grid; gap: 4px; }
+
+  .h2 { font-size: var(--head); font-weight: 600; display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+  .dot { width: 12px; height: 12px; background: var(--g); flex: none; }
+  .dot.mid { background: var(--g3); }
+  .dot.low { background: var(--g4); }
+  .sub { color: var(--g3); margin-bottom: 14px; }
+
+  /* Kuponer */
+  .coupons { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
+  .coupon { background: var(--tint); display: flex; flex-direction: column; }
+  .coupon-head { background: var(--g); color: var(--w); padding: 14px var(--pad); display: grid; gap: 2px; }
+  .coupon-head strong { font-weight: 600; font-size: var(--head); }
+  .coupon-head span { opacity: .8; font-size: var(--cap); }
+  .coupon-why { padding: 10px var(--pad) 0; font-size: var(--cap); color: var(--g3); }
+  .legs { list-style: none; padding: 6px var(--pad); flex: 1; }
+  .legs li { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; }
+  .legs small { display: block; color: var(--g3); font-size: var(--cap); }
+  .legs .o { font-weight: 600; white-space: nowrap; }
+  .stake-row { display: flex; justify-content: space-between; padding: 8px var(--pad); background: var(--w); margin: 0 var(--pad) 10px; font-size: var(--cap); font-weight: 600; }
+  .foot3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; background: var(--w); }
+  .foot3 > div { background: var(--tint); padding: 12px 6px; text-align: center; }
+  .k { display: block; font-size: var(--cap); color: var(--g3); }
+  .v { display: block; font-size: 22px; font-weight: 700; letter-spacing: -.02em; }
+  .foot3 .win { background: var(--g); }
+  .win .k, .win .v { color: var(--w); }
+
+  /* Kampkort */
+  .list { display: grid; gap: 12px; }
+  .match { background: var(--tint); }
+  .m-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding: 14px var(--pad) 0; font-size: var(--cap); color: var(--g3); }
+  .tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip { padding: 2px 8px; background: var(--g); color: var(--w); }
+  .chip.alt { background: var(--g2); }
+  .m-title { padding: 4px var(--pad) 0; font-size: var(--head); font-weight: 600; }
+  .main { margin: 12px var(--pad) 0; padding: 14px; background: var(--g); color: var(--w); display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; align-items: center; }
+  .main.mid { background: var(--g2); }
+  .main.low { background: var(--g3); }
+  .main-label { font-size: var(--cap); text-transform: uppercase; letter-spacing: .08em; opacity: .8; }
+  .main-pick { font-size: var(--head); font-weight: 600; }
+  .main-nums { text-align: right; grid-row: 1 / span 2; grid-column: 2; }
+  .main-nums .big { display: block; font-size: var(--title); font-weight: 700; letter-spacing: -.02em; line-height: 1; }
+  .main-nums small { display: block; font-size: var(--cap); opacity: .9; margin-top: 4px; }
+  .why { padding: 12px var(--pad) 0; }
+  .news { list-style: none; padding: 8px var(--pad) 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .news li { font-size: var(--cap); background: var(--w); padding: 3px 8px; }
+  .markets { list-style: none; padding: 6px var(--pad) 14px; display: grid; }
+  .mk { display: grid; grid-template-columns: 110px 1fr auto; gap: 2px 14px; padding: 10px 0; align-items: baseline; }
+  .mk + .mk { box-shadow: 0 -2px 0 var(--w); }
+  .mk-label { font-size: var(--cap); text-transform: uppercase; letter-spacing: .06em; color: var(--g3); font-weight: 600; }
+  .mk-bet { font-weight: 600; }
+  .mk-nums { text-align: right; font-size: var(--cap); color: var(--g3); white-space: nowrap; }
+  .mk-nums b { color: var(--g); font-size: var(--body); font-weight: 600; }
+  .mk-why { grid-column: 2 / -1; font-size: var(--cap); color: var(--g3); }
+  .src { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; display: inline-block; white-space: normal; max-width: 150px; }
+  .value { display: inline-block; margin-top: 6px; background: var(--w); color: var(--g); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: 2px 8px; }
+  .empty { background: var(--tint); padding: 16px var(--pad); color: var(--g3); }
+
+  /* Byg selv */
+  .bs-match { background: var(--tint); padding: 14px var(--pad); display: grid; gap: 8px; }
+  .bs-match.off { opacity: .45; }
+  .bs-title { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-weight: 600; }
+  .bs-title small { font-weight: 500; color: var(--g3); font-size: var(--cap); }
+  .bs-opts { display: flex; flex-wrap: wrap; gap: 6px; }
+  .bs-opt { background: var(--w); color: var(--g); padding: 8px 10px; font-size: var(--cap); font-weight: 600; text-align: left; display: inline-flex; gap: 8px; align-items: baseline; }
+  .bs-opt span { font-weight: 500; color: var(--g3); }
+  .bs-opt[aria-pressed="true"] { background: var(--g); color: var(--w); }
+  .bs-opt[aria-pressed="true"] span { color: var(--g4); }
+  .bs-opt:disabled { cursor: not-allowed; }
+  .bs-list { display: grid; gap: 8px; }
+  .slip { position: sticky; bottom: 0; z-index: 5; background: var(--g); color: var(--w); padding: 14px var(--pad); padding-bottom: max(14px, env(safe-area-inset-bottom)); margin: 0 -16px; display: grid; gap: 8px; }
+  .slip-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .slip-head strong { font-weight: 600; }
+  .slip-clear { background: var(--g2); color: var(--w); padding: 6px 10px; font-size: var(--cap); font-weight: 600; }
+  .slip-legs { list-style: none; padding: 0; display: grid; gap: 2px; font-size: var(--cap); max-height: 30vh; overflow: auto; }
+  .slip-legs li { display: flex; justify-content: space-between; gap: 8px; }
+  .slip-nums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; }
+  .slip-nums div { background: var(--g2); padding: 8px 4px; text-align: center; }
+  .slip-nums .k { color: var(--g4); }
+  .slip-nums .v { color: var(--w); font-size: 18px; }
+  .slip-note { font-size: var(--cap); opacity: .9; }
+
+  .footnote { color: var(--g3); font-size: var(--cap); }
+  .andy-back { position: fixed; inset: 0; z-index: 30; background: rgba(11,70,50,.55); display: grid; place-items: center; padding: 24px; }
+  .andy-pop { width: min(340px, 100%); background: var(--w); color: var(--g); padding: 28px 22px 20px; text-align: center; display: grid; gap: 18px; }
+  .andy-pop .andy-face { font-size: 44px; line-height: 1; }
+  .andy-pop p { font-size: 22px; font-weight: 700; letter-spacing: -.01em; line-height: 1.25; }
+  .andy-pop button { background: var(--g); color: var(--w); padding: 14px; font-weight: 700; font-size: var(--body); }
+  .andy-name { display: inline-block; }
+  @media (prefers-reduced-motion: no-preference) {
+    .andy-pop.shake { animation: andy-in .35s ease-out, andy-shake .6s ease-in-out .35s 3; }
+    @keyframes andy-in { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    @keyframes andy-shake {
+      0%, 100% { transform: translateX(0) rotate(0); }
+      15% { transform: translateX(-10px) rotate(-4deg); }
+      30% { transform: translateX(10px) rotate(4deg); }
+      45% { transform: translateX(-8px) rotate(-3deg); }
+      60% { transform: translateX(8px) rotate(3deg); }
+      75% { transform: translateX(-4px) rotate(-1deg); }
+    }
+    .andy-name.swap { animation: andy-swap .45s ease-out; }
+    @keyframes andy-swap { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  }
+  footer { display: grid; gap: 12px; }
+  footer .sub { margin-bottom: 2px; }
+  .wins-top { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+  .win-card { background: var(--g); color: var(--w); padding: 16px var(--pad); display: grid; gap: 4px; }
+  .win-card .k { color: var(--g4); }
+  .win-card .big { font-size: var(--title); font-weight: 700; letter-spacing: -.02em; }
+  .win-card small { font-size: var(--cap); opacity: .85; }
+  .box .win-list, .win-list { list-style: none; padding: 0; display: grid; gap: 2px; }
+  .win-list li { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 8px 0; }
+  .win-list li + li { box-shadow: 0 -2px 0 var(--w); }
+  .win-list small { grid-column: 1; color: var(--g3); font-size: var(--cap); }
+  .win-list .amt { grid-row: 1 / span 2; grid-column: 2; text-align: right; font-weight: 600; white-space: nowrap; }
+  .win-list .amt span { display: block; font-size: var(--cap); font-weight: 500; color: var(--g3); }
+
+  @media (max-width: 560px) {
+    :root { --pad: 16px; }
+    .mk { grid-template-columns: 1fr auto; }
+    .mk-label, .mk-why { grid-column: 1 / -1; }
+    .v { font-size: 20px; }
+    .slip-nums .v { font-size: 15px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="pick" id="pick" role="dialog" aria-modal="true" aria-labelledby="pick-title">
+  <div class="pick-box">
+    <span class="pick-eyebrow">Spilleseddel</span>
+    <h1 id="pick-title">Hvem er du?</h1>
+    <button type="button" data-name="Haris">Haris <span>Vælg</span></button>
+    <button type="button" data-name="Andreas">Andreas <span>Vælg</span></button>
+  </div>
+</div>
+
+<div class="wrap" id="app" hidden>
+  <nav class="top" aria-label="Menu">
+    <span class="brand">Spilleseddel</span>
+    <button type="button" class="top-btn" id="menu-btn" aria-expanded="false" aria-controls="panel">Menu</button>
+    <div class="panel" id="panel" hidden>
+      <div class="group">
+        <span class="label">Data</span>
+        <button type="button" class="act" id="refresh">Opdater siden</button>
+      </div>
+      <div class="group">
+        <span class="label">Mode</span>
+        <div class="seg mode-seg" role="group" aria-label="Vælg mode">
+          <button type="button" data-mode="safe" aria-pressed="true">Safe mode</button>
+          <button type="button" data-mode="big" aria-pressed="false">Big money mode</button>
+        </div>
+      </div>
+      <div class="group">
+        <span class="label">Sport</span>
+        <div class="seg" role="group" aria-label="Vælg sport">
+          <button type="button" data-sport="alle" aria-pressed="true">Alle</button>
+          <button type="button" data-sport="Fodbold" aria-pressed="false">Fodbold</button>
+          <button type="button" data-sport="Basket" aria-pressed="false">Basket</button>
+          <button type="button" data-sport="Ishockey" aria-pressed="false">Ishockey</button>
+        </div>
+      </div>
+      <div class="group">
+        <span class="label">Gå til</span>
+        <button type="button" class="act" data-goto="kuponer">Kuponer</button>
+        <button type="button" class="act" data-goto="spil">Ugens spil</button>
+        <button type="button" class="act" data-goto="byg">Byg selv</button>
+        <button type="button" class="act" data-goto="wins">Tjek wins</button>
+      </div>
+      <div class="group">
+        <span class="label">Visning</span>
+        <button type="button" class="act" id="hide-avoid" aria-pressed="false">Skjul Undgå-listen</button>
+      </div>
+      <div class="group">
+        <span class="label">Resultater</span>
+        <a class="act" href="https://www.flashscore.dk/" target="_blank" rel="noopener noreferrer">Flashscore</a>
+        <a class="act" href="https://www.nba.com/games" target="_blank" rel="noopener noreferrer">NBA resultater</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <span class="eyebrow" id="week">Ugens spil</span>
+    <h1 class="hello">Velkommen, <span id="name">Haris</span></h1>
+    <div class="seg hero-mode" role="group" aria-label="Vælg mode">
+      <button type="button" data-mode="safe" aria-pressed="true">Safe mode</button>
+      <button type="button" data-mode="big" aria-pressed="false">Big money mode</button>
+    </div>
+  </header>
+
+  <div class="box" id="facit"></div>
+
+  <section id="kuponer">
+    <h2 class="h2"><span class="dot"></span>Ugens kuponer</h2>
+    <p class="sub">Hver kupon har kun kampe fra samme dag eller nat. <span id="odds-info"></span></p>
+    <div class="coupons" id="coupons"></div>
+  </section>
+
+  <section id="spil">
+    <h2 class="h2"><span class="dot"></span>Stærkeste spil</h2>
+    <p class="sub">Klar favorit, god form og afbud hos modstanderen.</p>
+    <div class="list" id="list-staerk"></div>
+  </section>
+
+  <section>
+    <h2 class="h2"><span class="dot mid"></span>Gode spil</h2>
+    <p class="sub">Favorit, men med en risiko. Ofte spillet som DNB eller mål.</p>
+    <div class="list" id="list-god"></div>
+  </section>
+
+  <section id="undgaa">
+    <h2 class="h2"><span class="dot low"></span>Undgå vinder</h2>
+    <p class="sub">Ingen klar favorit. Kun mål eller skæve spil, hvis du vil.</p>
+    <div class="list" id="list-undgaa"></div>
+  </section>
+
+  <div class="box" id="info"></div>
+
+  <section id="byg">
+    <h2 class="h2"><span class="dot"></span>Byg selv</h2>
+    <p class="sub">Vælg dine spil. Når du har valgt det første, kan du kun tilføje kampe fra samme dag eller nat.</p>
+    <div class="bs-list" id="bs-list"></div>
+  </section>
+
+  <footer id="wins">
+    <h2 class="h2"><span class="dot"></span>Tjek wins</h2>
+    <p class="sub">Spil jeg havde forudset, som gik hjem. Gevinst regnet på 100 kr.</p>
+    <div class="wins-top" id="wins-top"></div>
+    <div class="box" id="wins-recent"></div>
+    <p class="footnote" id="footnote"></p>
+  </footer>
+
+  <div class="andy-back" id="andy-back" hidden>
+    <div class="andy-pop" role="alertdialog" aria-modal="true" aria-labelledby="andy-msg">
+      <div class="andy-face" aria-hidden="true">👀</div>
+      <p id="andy-msg"></p>
+      <button type="button" id="andy-ok">Haha ok</button>
+    </div>
+  </div>
+
+  <div class="slip" id="slip" hidden>
+    <div class="slip-head"><strong id="slip-title">Din kupon</strong><button type="button" class="slip-clear" id="slip-clear">Ryd</button></div>
+    <ul class="slip-legs" id="slip-legs"></ul>
+    <div class="slip-nums num">
+      <div><span class="k">Indsats</span><span class="v">100 kr</span></div>
+      <div><span class="k">Odds</span><span class="v" id="slip-odds">–</span></div>
+      <div><span class="k">Chance</span><span class="v" id="slip-p">–</span></div>
+      <div><span class="k">Gevinst</span><span class="v" id="slip-win">–</span></div>
+    </div>
+    <p class="slip-note" id="slip-note"></p>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script>
+(() => {
+  const STAKE = 100;
+  const D = window.SPIL_DATA || { rows: [], kuponer: [] };
+  const state = { sport: 'alle', slip: [], mode: 'safe' };
+  const $ = (s) => document.querySelector(s);
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const nf = (d) => new Intl.NumberFormat('da-DK', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const pct = (v) => nf(0).format(v) + ' %';
+  const odds = (v) => nf(2).format(v);
+  const kr = (v) => nf(0).format(v) + ' kr';
+  const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }, del(k) { try { localStorage.removeItem(k); } catch (e) {} } };
+  const byId = new Map(D.rows.map((r) => [r.id, r]));
+  const srcLabel = (o) => o.kilde === 'fair' ? 'fair odds' : o.kilde === 'ca.' ? 'ca. odds' : o.kilde;
+  const isB = (o) => String(o.kilde).startsWith('bet365');
+  const valueTag = (o) => isB(o) && o.p / 100 * o.odds >= 1.05;
+  const FIELDS = [['hoved', 'Hovedspil'], ['alt', 'Alternativ'], ['big', 'Big money'], ['skaev', 'Skævt'], ['hjoerner', 'Hjørner'], ['builder', 'Bet Builder']];
+  try { if (localStorage.getItem('spil-mode') === 'big') state.mode = 'big'; } catch (e) {}
+  const pickOf = (r) => (state.mode === 'big' && r.big ? r.big : r.hoved);
+
+  /* Navnevalg */
+  const pick = $('#pick'), app = $('#app');
+  const ANDY = {
+    names: ['Andreas', 'Jål', 'Juul', 'Andy', 'Farsel'],
+    msgs: ['Hey, husk nu at bruge penge på Esther pigen', 'Ved Annika godt du oddser så meget? 🧐', 'CR7 er GOAT 🐐', 'Fu*k Messi', 'Del din kupon inde i boys G'],
+    timers: [], last: -1,
+  };
+  function stopAndy() { ANDY.timers.forEach(clearInterval); ANDY.timers.forEach(clearTimeout); ANDY.timers = []; $('#andy-back').hidden = true; }
+  function showAndy() {
+    if (!$('#andy-back').hidden) return;
+    let i; do { i = Math.floor(Math.random() * ANDY.msgs.length); } while (ANDY.msgs.length > 1 && i === ANDY.last);
+    ANDY.last = i;
+    $('#andy-msg').textContent = ANDY.msgs[i];
+    const pop = document.querySelector('.andy-pop');
+    pop.classList.remove('shake'); void pop.offsetWidth; pop.classList.add('shake');
+    $('#andy-back').hidden = false;
+    $('#andy-ok').focus();
+  }
+  function startAndy() {
+    stopAndy();
+    const nameEl = $('#name'); nameEl.classList.add('andy-name');
+    let n = 0;
+    ANDY.timers.push(setInterval(() => {
+      n = (n + 1) % ANDY.names.length;
+      nameEl.textContent = ANDY.names[n];
+      nameEl.classList.remove('swap'); void nameEl.offsetWidth; nameEl.classList.add('swap');
+    }, 2500));
+    const next = () => { showAndy(); ANDY.timers.push(setTimeout(next, (240 + Math.random() * 120) * 1000)); };
+    ANDY.timers.push(setTimeout(next, 30000));
+  }
+  function enter(name) {
+    $('#name').textContent = name; document.title = 'Spilleseddel · ' + name; pick.hidden = true; app.hidden = false; store.set('spil-navn', name); window.scrollTo(0, 0);
+    if (name === 'Andreas') startAndy(); else stopAndy();
+  }
+  function showPicker() { app.hidden = true; pick.hidden = false; store.del('spil-navn'); const b = pick.querySelector('button'); if (b) b.focus(); }
+  pick.querySelectorAll('button[data-name]').forEach((b) => b.addEventListener('click', () => enter(b.dataset.name)));
+  const hint = (location.hash + location.search).toLowerCase();
+  const forced = hint.includes('andreas') ? 'Andreas' : hint.includes('haris') ? 'Haris' : null;
+  const saved = forced || store.get('spil-navn');
+  if (saved === 'Haris' || saved === 'Andreas') enter(saved); else showPicker();
+  /* Skjult skift: tryk 5 gange på 'Spilleseddel' i toppen */
+  let taps = 0, tapTimer = null;
+  document.querySelectorAll('.brand').forEach((b) => b.addEventListener('click', () => {
+    taps++; clearTimeout(tapTimer); tapTimer = setTimeout(() => { taps = 0; }, 1500);
+    if (taps >= 5) { taps = 0; stopAndy(); showPicker(); }
+  }));
+
+  /* Top */
+  $('#week').textContent = 'Uge ' + (D.uge || '');
+  function drawTop() {}
+  if (D.facit) {
+    const f = $('#facit'); f.append(el('h3', '', D.facit.titel));
+    const ul = el('ul'); D.facit.linjer.forEach((l) => ul.append(el('li', '', l))); f.append(ul);
+  } else $('#facit').hidden = true;
+  if (D.info && D.info.length) {
+    const b = $('#info'); b.append(el('h3', '', 'Andre sportsgrene'));
+    const ul = el('ul'); D.info.forEach((l) => ul.append(el('li', '', l))); b.append(ul);
+  } else $('#info').hidden = true;
+  $('#footnote').textContent = 'Opdateret ' + (D.opdateret || '') + '. Chancerne er mine estimater ud fra form, skader, eksperter og bookmakernes odds. Intet spil er sikkert. Spil kun for det, I kan undvære.';
+
+  /* Kuponer */
+  function legsInfo(ben) {
+    const legs = ben.map(([id, f]) => [byId.get(id), f]).filter(([r, f]) => r && r[f]);
+    const p = legs.reduce((a, [r, f]) => a * r[f].p / 100, 1);
+    const o = legs.reduce((a, [r, f]) => a * r[f].odds, 1);
+    return { legs, p, o };
+  }
+  function drawCoupons() {
+    const box = $('#coupons'); box.replaceChildren();
+    D.kuponer.filter((c) => (c.mode || 'safe') === state.mode).forEach((c) => {
+      const { legs, p, o } = legsInfo(c.ben);
+      if (legs.length !== c.ben.length) return;
+      const card = el('article', 'coupon');
+      const head = el('div', 'coupon-head'); head.append(el('strong', '', c.navn), el('span', '', c.dag + ' · ' + legs.length + ' spil'));
+      const ul = el('ul', 'legs');
+      legs.forEach(([r, f]) => {
+        const li = document.createElement('li'); const left = document.createElement('div');
+        left.append(el('div', '', r[f].t), el('small', '', r.kamp + ' · kl. ' + r.tid));
+        li.append(left, el('span', 'o num', odds(r[f].odds))); ul.append(li);
+      });
+      const stake = el('div', 'stake-row'); stake.append(el('span', '', 'Indsats'), el('span', 'num', '100 kr'));
+      const foot = el('div', 'foot3');
+      const cell = (k, v, cls) => { const d = el('div', cls || ''); d.append(el('span', 'k', k), el('span', 'v num', v)); return d; };
+      foot.append(cell('Chance', pct(p * 100)), cell('Odds', odds(o)), cell('Gevinst', kr(STAKE * o), 'win'));
+      card.append(head, el('p', 'coupon-why', c.hvorfor), ul, stake, foot);
+      box.append(card);
+    });
+  }
+
+  /* Kampkort */
+  function market(label, o, why) {
+    const li = el('li', 'mk');
+    const nums = el('span', 'mk-nums num');
+    nums.append(pct(o.p) + ' · ', el('b', '', odds(o.odds)), document.createElement('br'), el('span', 'src', srcLabel(o) + (isB(o) ? ' · vurderer ' + pct(100 / o.odds) : '')));
+    li.append(el('span', 'mk-label', label), el('span', 'mk-bet', o.t), nums);
+    if (why) li.append(el('span', 'mk-why', why));
+    return li;
+  }
+  function matchCard(r) {
+    const card = el('article', 'match');
+    const head = el('div', 'm-head'); const tags = el('div', 'tags');
+    tags.append(el('span', 'chip', r.sport), el('span', 'chip alt', r.liga));
+    head.append(tags, el('span', '', r.dag + ' · kl. ' + r.tid));
+    const m = el('div', 'main' + (r.kat === 'god' ? ' mid' : r.kat === 'undgaa' ? ' low' : ''));
+    const left = document.createElement('div');
+    const pk = pickOf(r);
+    left.append(el('div', 'main-label', state.mode === 'big' ? 'Big money-spil' : r.kat === 'undgaa' ? 'Hvis du skal spille' : 'Mit spil'), el('div', 'main-pick', pk.t));
+    const nums = el('div', 'main-nums num');
+    nums.append(el('span', 'big', pct(pk.p)), el('small', '', 'odds ' + odds(pk.odds) + ' · ' + srcLabel(pk)));
+    if (isB(pk)) nums.append(el('small', '', 'bet365 vurderer ' + pct(100 / pk.odds)));
+    nums.append(el('small', '', '100 kr → ' + kr(STAKE * pk.odds)));
+    if (valueTag(pk)) left.append(el('span', 'value', 'Value'));
+    m.append(left, nums);
+    card.append(head, el('h4', 'm-title', r.kamp), m, el('p', 'why', r.grund));
+    if (r.nyt && r.nyt.length) { const ul = el('ul', 'news'); r.nyt.forEach((n) => ul.append(el('li', '', n))); card.append(ul); }
+    const ul = el('ul', 'markets');
+    if (pk.t !== r.hoved.t) ul.append(market('Sikkert', r.hoved, ''));
+    if (r.alt && r.alt.t !== pk.t) ul.append(market('Alternativ', r.alt, ''));
+    if (r.skaev && r.skaev.t !== pk.t) ul.append(market('Skævt', r.skaev, r.skaev_grund));
+    else if (r.skaev && state.mode === 'big' && r.skaev_grund) card.append(el('p', 'why', r.skaev_grund));
+    if (r.hjoerner) ul.append(market('Hjørner', r.hjoerner, r.hj_grund));
+    if (r.builder) ul.append(market('Bet Builder', r.builder, 'Tre spil i samme kamp. Groft estimat.'));
+    if (ul.children.length) card.append(ul);
+    return card;
+  }
+  function drawLists() {
+    ['staerk', 'god', 'undgaa'].forEach((k) => {
+      const box = $('#list-' + k); box.replaceChildren();
+      const rows = D.rows.filter((r) => r.kat === k && (state.sport === 'alle' || r.sport === state.sport)).sort((a, b) => pickOf(b).p - pickOf(a).p);
+      if (!rows.length) { box.append(el('div', 'empty', 'Ingen kampe her med det valgte filter.')); return; }
+      rows.forEach((r) => box.append(matchCard(r)));
+    });
+  }
+
+  /* Byg selv */
+  const slipDay = () => (state.slip[0] ? byId.get(state.slip[0][0]).dagkey : null);
+  function drawBuilder() {
+    const box = $('#bs-list'); box.replaceChildren();
+    const day = slipDay();
+    const rows = D.rows.slice().sort((a, b) => a.dagkey.localeCompare(b.dagkey) || a.tid.localeCompare(b.tid));
+    rows.forEach((r) => {
+      if (state.sport !== 'alle' && r.sport !== state.sport) return;
+      const off = day && r.dagkey !== day;
+      const m = el('div', 'bs-match' + (off ? ' off' : ''));
+      const t = el('div', 'bs-title'); t.append(el('span', '', r.kamp), el('small', '', r.dag + ' · kl. ' + r.tid));
+      const opts = el('div', 'bs-opts');
+      const seen = new Set();
+      FIELDS.forEach(([f]) => {
+        const o = r[f]; if (!o || seen.has(o.t)) return;
+        seen.add(o.t);
+        const on = state.slip.some(([id, ff]) => id === r.id && ff === f);
+        const b = el('button', 'bs-opt'); b.type = 'button';
+        b.setAttribute('aria-pressed', String(on)); b.disabled = !!off;
+        b.append(o.t, el('span', 'num', odds(o.odds)));
+        b.addEventListener('click', () => toggle(r.id, f));
+        opts.append(b);
+      });
+      m.append(t, opts); box.append(m);
+    });
+  }
+  function toggle(id, f) {
+    const i = state.slip.findIndex(([a, b]) => a === id && b === f);
+    if (i >= 0) state.slip.splice(i, 1); else state.slip.push([id, f]);
+    drawBuilder(); drawSlip();
+  }
+  function drawSlip() {
+    const slip = $('#slip');
+    if (!state.slip.length) { slip.hidden = true; return; }
+    slip.hidden = false;
+    const { legs, p, o } = legsInfo(state.slip);
+    $('#slip-title').textContent = 'Din kupon · ' + byId.get(state.slip[0][0]).dag;
+    const ul = $('#slip-legs'); ul.replaceChildren();
+    legs.forEach(([r, f]) => { const li = document.createElement('li'); li.append(el('span', '', r[f].t + ' (' + r.kamp + ')'), el('span', 'num', odds(r[f].odds))); ul.append(li); });
+    $('#slip-odds').textContent = odds(o);
+    $('#slip-p').textContent = pct(p * 100);
+    $('#slip-win').textContent = kr(STAKE * o);
+    const sameMatch = new Set(legs.map(([r]) => r.id)).size < legs.length;
+    let note = p >= .495 ? 'God chance.' : p >= .3 ? 'Middel chance. Overvej at fjerne det svageste spil.' : 'Lav chance. Det her er en skæv kupon.';
+    if (sameMatch) note += ' Spil fra samme kamp hænger sammen, så chancen er et groft estimat.';
+    $('#slip-note').textContent = note;
+  }
+  $('#andy-ok').addEventListener('click', () => { $('#andy-back').hidden = true; });
+  $('#andy-back').addEventListener('click', (e) => { if (e.target.id === 'andy-back') $('#andy-back').hidden = true; });
+  $('#slip-clear').addEventListener('click', () => { state.slip = []; drawBuilder(); drawSlip(); });
+
+  function drawWins() {
+    const W = D.wins;
+    if (!W) { $('#wins').hidden = true; return; }
+    const top = $('#wins-top'); top.replaceChildren();
+    [W.uge, W.alltime].forEach((w) => {
+      if (!w) return;
+      const c = el('div', 'win-card');
+      c.append(el('span', 'k', w.titel + ' · ' + w.periode), el('strong', '', w.spil), el('span', 'big num', kr(STAKE * w.odds)), el('small', '', w.kamp + ' · odds ' + odds(w.odds) + ' (' + w.kilde + ')'));
+      if (w.note) c.append(el('small', '', w.note));
+      top.append(c);
+    });
+    const box = $('#wins-recent'); box.replaceChildren();
+    const s = W.seneste;
+    if (!s || !s.liste.length) { box.append(el('h3', '', 'Seneste døgn'), el('p', '', 'Ingen af mine spil gik hjem det seneste døgn.')); return; }
+    box.append(el('h3', '', s.titel + ' · ' + s.periode));
+    const ul = el('ul', 'win-list');
+    s.liste.forEach((w) => {
+      const li = document.createElement('li');
+      const amt = el('span', 'amt num', kr(STAKE * w.odds)); amt.append(el('span', '', 'odds ' + odds(w.odds)));
+      li.append(el('span', '', w.spil), amt, el('small', '', w.kamp));
+      ul.append(li);
+    });
+    box.append(ul);
+  }
+
+  $('#odds-info').textContent = D.odds_info || '';
+  drawTop(); drawCoupons(); drawLists(); drawBuilder(); drawSlip(); drawWins();
+
+  /* Menu */
+  const menuBtn = $('#menu-btn'), panel = $('#panel');
+  const setOpen = (o) => { panel.hidden = !o; menuBtn.setAttribute('aria-expanded', String(o)); };
+  menuBtn.addEventListener('click', (e) => { e.stopPropagation(); setOpen(panel.hidden); });
+  panel.addEventListener('click', (e) => e.stopPropagation());
+  document.addEventListener('click', () => setOpen(false));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
+  $('#refresh').addEventListener('click', () => location.reload());
+  document.querySelectorAll('.seg button[data-sport]').forEach((b) => b.addEventListener('click', () => {
+    state.sport = b.dataset.sport;
+    document.querySelectorAll('.seg button[data-sport]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    drawLists(); drawBuilder();
+  }));
+  const modeBtns = document.querySelectorAll('.seg button[data-mode]');
+  const syncMode = () => modeBtns.forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.mode === state.mode)));
+  syncMode();
+  modeBtns.forEach((b) => b.addEventListener('click', () => {
+    state.mode = b.dataset.mode;
+    try { localStorage.setItem('spil-mode', state.mode); } catch (e) {}
+    syncMode(); drawTop(); drawCoupons(); drawLists(); drawBuilder();
+    setOpen(false);
+  }));
+  $('#hide-avoid').addEventListener('click', (e) => {
+    const hide = e.currentTarget.getAttribute('aria-pressed') !== 'true';
+    e.currentTarget.setAttribute('aria-pressed', String(hide)); $('#undgaa').hidden = hide;
+  });
+  document.querySelectorAll('[data-goto]').forEach((b) => b.addEventListener('click', () => {
+    setOpen(false);
+    const t = document.getElementById(b.dataset.goto);
+    if (t) window.scrollTo({ top: t.getBoundingClientRect().top + window.scrollY - 60, behavior: 'smooth' });
+  }));
+})();
+</script>
+</body>
+</html>
