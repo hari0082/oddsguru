@@ -346,7 +346,12 @@
   function stopAndy() { ANDY.timers.forEach(clearInterval); ANDY.timers.forEach(clearTimeout); ANDY.timers = []; $('#andy-back').hidden = true; }
   function showAndy() {
     if (!$('#andy-back').hidden) return;
-    let i; do { i = Math.floor(Math.random() * ANDY.msgs.length); } while (ANDY.msgs.length > 1 && i === ANDY.last);
+    if (!ANDY.bag || !ANDY.bag.length) {
+      ANDY.bag = ANDY.msgs.map((_, k) => k);
+      for (let k = ANDY.bag.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [ANDY.bag[k], ANDY.bag[j]] = [ANDY.bag[j], ANDY.bag[k]]; }
+      if (ANDY.bag.length > 1 && ANDY.bag[0] === ANDY.last) ANDY.bag.push(ANDY.bag.shift());
+    }
+    const i = ANDY.bag.shift();
     ANDY.last = i;
     $('#andy-msg').textContent = ANDY.msgs[i];
     const pop = document.querySelector('.andy-pop');
@@ -363,7 +368,7 @@
       nameEl.textContent = ANDY.names[n];
       nameEl.classList.remove('swap'); void nameEl.offsetWidth; nameEl.classList.add('swap');
     }, 2500));
-    const next = () => { showAndy(); ANDY.timers.push(setTimeout(next, (240 + Math.random() * 120) * 1000)); };
+    const next = () => { showAndy(); ANDY.timers.push(setTimeout(next, 120000)); };
     ANDY.timers.push(setTimeout(next, 30000));
   }
   function enter(name) {
