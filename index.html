@@ -106,6 +106,9 @@
   .main-nums .big { display: block; font-size: var(--title); font-weight: 700; letter-spacing: -.02em; line-height: 1; }
   .main-nums small { display: block; font-size: var(--cap); opacity: .9; margin-top: 4px; }
   .why { padding: 12px var(--pad) 0; }
+  .expert { margin: 12px var(--pad) 0; padding: 12px 14px; background: var(--tint); }
+  .expert b { display: block; font-size: var(--cap); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--g2); margin-bottom: 4px; }
+  .expert p { margin: 0; }
   .news { list-style: none; padding: 8px var(--pad) 0; display: flex; flex-wrap: wrap; gap: 6px; }
   .news li { font-size: var(--cap); background: var(--w); padding: 3px 8px; }
   .markets { list-style: none; padding: 6px var(--pad) 14px; display: grid; }
@@ -454,7 +457,9 @@
     nums.append(el('small', '', '100 kr → ' + kr(STAKE * pk.odds)));
     if (valueTag(pk)) left.append(el('span', 'value', 'Value'));
     m.append(left, nums);
-    card.append(head, el('h4', 'm-title', r.kamp), m, el('p', 'why', r.grund));
+    card.append(head, el('h4', 'm-title', r.kamp), m);
+    if (r.ekspert) { const ex = el('div', 'expert'); ex.append(el('b', '', 'Ekspertens vurdering'), el('p', '', r.ekspert)); card.append(ex); }
+    card.append(el('p', 'why', r.grund));
     if (r.nyt && r.nyt.length) { const ul = el('ul', 'news'); r.nyt.forEach((n) => ul.append(el('li', '', n))); card.append(ul); }
     const ul = el('ul', 'markets');
     if (pk.t !== r.hoved.t) ul.append(market('Sikkert', r.hoved, ''));
